@@ -31,6 +31,10 @@ limitations under the License. */
 #if (defined(MIMXRT118C_cm33_SERIES) || defined(MIMXRT1185_cm33_SERIES) || defined(MIMXRT1186_cm33_SERIES) || defined(MIMXRT1187_cm33_SERIES) || defined(MIMXRT1189_cm33_SERIES))
 	#include "fsl_ele_base_api.h"
 #endif
+#if (defined(MIMXRT735S_cm33_core0_SERIES) || defined(MIMXRT758S_cm33_core0_SERIES) || defined(MIMXRT798S_cm33_core0_SERIES))
+	#include "fsl_power.h"
+	#include "pmic_support.h"
+#endif
 
 extern "C"
 {
@@ -190,21 +194,92 @@ extern "C"
 
 	void portable_init (core_portable *p, int *argc, char *argv[])
 	{
+		#if (defined(MIMXRT735S_cm33_core1_SERIES) || defined(MIMXRT758S_cm33_core1_SERIES) || defined(MIMXRT798S_cm33_core1_SERIES))
+			// The sense domain has no access to the shared peripherals (e.g. RSTCTL3 in BOARD_InitPins) before the AHBSC
+			// is configured. In a debug session CPU1 is started by the debugger and can't rely on CPU0 doing this first.
+			BOARD_InitAHBSC ();
+
+			// In a debug session CPU1 runs in parallel to CPU0. CPU0 sets flag F0 of MU1, when VDD1 is raised to 1.1V and
+			// the PMIC isn't accessed any more. Until then the sense domain clocks must not be changed: the PMIC I2C
+			// (LPI2C15) is clocked by SENSE_BASE.
+			RESET_ClearPeripheralReset (kMU1_RST_SHIFT_RSTn);
+			CLOCK_EnableClock (kCLOCK_Mu1);
+			while ((MU1_MUB->FSR & MU_FSR_F0_MASK) == 0U)
+			{
+			}
+		#endif
+
 		// Initialize board hardware.
 		BOARD_ConfigMPU       ();
 		BOARD_InitPins        ();
 		BOARD_BootClockRUN    ();
+
+		#if (defined(MIMXRT735S_cm33_core0_SERIES) || defined(MIMXRT758S_cm33_core0_SERIES) || defined(MIMXRT798S_cm33_core0_SERIES))
+			// Maximum clock: CPU0 325MHz needs VDD2 1.1V, CPU1 250MHz needs VDD1 1.1V. Both are supplied by the PMIC
+			// (MIMXRT700-EVK: JP1 and JP3 closed). Compare BOARD_InitHardware() of the NXP SDK example
+			// eiq_examples/tflm_cifar10_hifi1.
+
+			// The PMC and the PMIC I2C (LPI2C15) are shared resources of the sense domain
+			BOARD_InitAHBSC ();
+			POWER_DisablePD (kPDRUNCFG_SHUT_SENSEP_MAINCLK);
+
+			POWER_SetVddnSupplySrc (kVddSrc_PMIC);
+			POWER_SetVdd1SupplySrc (kVddSrc_PMIC);
+			POWER_SetVdd2SupplySrc (kVddSrc_PMIC);
+			POWER_ApplyPD ();
+			BOARD_InitPmicPins ();
+			BOARD_InitPmic ();
+			BOARD_SetPmicVdd2Voltage (1100000U);
+			BOARD_SetPmicVdd1Voltage (1100000U);
+
+			BOARD_BootClockHSRUN ();
+
+			// Allow CPU1 to switch to its maximum clock
+			RESET_ClearPeripheralReset (kMU1_RST_SHIFT_RSTn);
+			CLOCK_EnableClock (kCLOCK_Mu1);
+			MU1_MUA->FCR = MU_FCR_F0_MASK;
+		#elif (defined(MIMXRT735S_cm33_core1_SERIES) || defined(MIMXRT758S_cm33_core1_SERIES) || defined(MIMXRT798S_cm33_core1_SERIES))
+			BOARD_BootClockHSRUN ();
+		#endif
 		SystemCoreClockUpdate ();
 
 		#if defined LPUART_BASE_PTRS
-			#if (defined(MIMXRT1011_SERIES) || defined(MIMXRT1015_SERIES) || defined(MIMXRT1021_SERIES) || defined(MIMXRT1024_SERIES) || \
+			#if (defined(MIMXRT735S_cm33_core0_SERIES) || defined(MIMXRT735S_cm33_core1_SERIES) || \
+				 defined(MIMXRT758S_cm33_core0_SERIES) || defined(MIMXRT758S_cm33_core1_SERIES) || \
+				 defined(MIMXRT798S_cm33_core0_SERIES) || defined(MIMXRT798S_cm33_core1_SERIES))
+				// Functional clock of the LP_FLEXCOMM
+				#if (defined(MIMXRT735S_cm33_core0_SERIES) || defined(MIMXRT758S_cm33_core0_SERIES) || defined(MIMXRT798S_cm33_core0_SERIES))
+					// Compute domain: LP_FLEXCOMM0 (debug console) is clocked via FCCLK0
+					CLOCK_AttachClk (kOSC_CLK_to_FCCLK0);
+					CLOCK_SetClkDiv (kCLOCK_DivFcclk0Clk, 1U);
+					CLOCK_AttachClk (kFCCLK0_to_FLEXCOMM0);
+				#else
+					// Sense domain: LP_FLEXCOMM19 (debug console)
+					CLOCK_AttachClk (kSENSE_BASE_to_FLEXCOMM19);
+					CLOCK_SetClkDiv (kCLOCK_DivLPFlexComm19Clk, 1U);
+				#endif
+
+				// The LPUART is only one of the functions of a LP_FLEXCOMM (LPUART/LPSPI/LPI2C). The generic fsl_lpuart-driver
+				// does not know about this, so we have to do what LP_FLEXCOMM_Init() does before accessing the LPUART registers:
+				// enable the clock, release the reset and select the LPUART function in PSELID.
+				// Without this the LPUART registers are not accessible (STAT[TDRE] never gets set -> endless loop in the transmit routine)
+				static constexpr clock_ip_name_t FlexcommClocks [] = LP_FLEXCOMM_CLOCKS;
+				static constexpr reset_ip_name_t FlexcommResets [] = LP_FLEXCOMM_RSTS;
+				static LP_FLEXCOMM_Type * const  FlexcommBases  [] = LP_FLEXCOMM_BASE_PTRS;
+
+				CLOCK_EnableClock (FlexcommClocks[BOARD_DEBUG_UART_INSTANCE]);
+				RESET_ClearPeripheralReset (FlexcommResets[BOARD_DEBUG_UART_INSTANCE]);
+				FlexcommBases[BOARD_DEBUG_UART_INSTANCE]->PSELID = LP_FLEXCOMM_PSELID_PERSEL(1U);	// 1 = LPUART
+
+				const uint32_t clockFrequency = CLOCK_GetLPFlexCommClkFreq (BOARD_DEBUG_UART_INSTANCE);
+			#elif (defined(MIMXRT1011_SERIES) || defined(MIMXRT1015_SERIES) || defined(MIMXRT1021_SERIES) || defined(MIMXRT1024_SERIES) || \
 				 defined(MIMXRT1041_SERIES) || defined(MIMXRT1042_SERIES) || defined(MIMXRT1051_SERIES) || defined(MIMXRT1052_SERIES) || \
 				 defined(MIMXRT1061_SERIES) || defined(MIMXRT1062_SERIES) || defined(MIMXRT1064_SERIES))
-				uint32_t ClockFrequency = 0;
+				uint32_t clockFrequency = 0;
 				if (CLOCK_GetMux (kCLOCK_UartMux) == 0) // --> PLL3 div6 80M
-					ClockFrequency = (CLOCK_GetPllFreq (kCLOCK_PllUsb1) / 6U) / (CLOCK_GetDiv(kCLOCK_UartDiv) + 1U);
+					clockFrequency = (CLOCK_GetPllFreq (kCLOCK_PllUsb1) / 6U) / (CLOCK_GetDiv(kCLOCK_UartDiv) + 1U);
 				else
-					ClockFrequency = CLOCK_GetOscFreq() / (CLOCK_GetDiv(kCLOCK_UartDiv) + 1U);
+					clockFrequency = CLOCK_GetOscFreq() / (CLOCK_GetDiv(kCLOCK_UartDiv) + 1U);
 			#elif (defined(MIMXRT1165_cm7_SERIES) || defined(MIMXRT1166_cm7_SERIES) || defined(MIMXRT1165_cm4_SERIES) || defined(MIMXRT1166_cm4_SERIES) || \
 				   defined(MIMXRT1171_SERIES)     || defined(MIMXRT1172_SERIES)     || \
 				   defined(MIMXRT1173_cm7_SERIES) || defined(MIMXRT1175_cm7_SERIES) || defined(MIMXRT1176_cm7_SERIES) || \
@@ -219,7 +294,7 @@ extern "C"
 				CLOCK_SetRootClock (RootClocks[BOARD_DEBUG_UART_INSTANCE], &rootCfg);
 				CLOCK_ControlGate  (clocks[BOARD_DEBUG_UART_INSTANCE], kCLOCK_On);
 
-				uint32_t ClockFrequency = CLOCK_GetRootClockFreq (RootClocks[BOARD_DEBUG_UART_INSTANCE]);
+				const uint32_t clockFrequency = CLOCK_GetRootClockFreq (RootClocks[BOARD_DEBUG_UART_INSTANCE]);
 			#elif (defined(MIMXRT1181_SERIES)      || defined(MIMXRT1182_SERIES)     || defined(MIMXRT118C_cm33_SERIES) || defined(MIMXRT118C_cm7_SERIES) || \
 				   defined(MIMXRT1185_cm33_SERIES) || defined(MIMXRT1185_cm7_SERIES) || defined(MIMXRT1186_cm33_SERIES) || defined(MIMXRT1186_cm7_SERIES) || \
 				   defined(MIMXRT1187_cm33_SERIES) || defined(MIMXRT1187_cm7_SERIES) || defined(MIMXRT1189_cm33_SERIES) || defined(MIMXRT1189_cm7_SERIES))
@@ -238,7 +313,7 @@ extern "C"
 				CLOCK_SetRootClock (RootClocks[BOARD_DEBUG_UART_INSTANCE], &rootCfg);
 				CLOCK_ControlGate  (clocks[BOARD_DEBUG_UART_INSTANCE], kCLOCK_On);
 
-				uint32_t ClockFrequency = CLOCK_GetRootClockFreq (RootClocks[BOARD_DEBUG_UART_INSTANCE]);
+				const uint32_t clockFrequency = CLOCK_GetRootClockFreq (RootClocks[BOARD_DEBUG_UART_INSTANCE]);
 			#else
 				#error "unknon controller family"
 			#endif
@@ -248,7 +323,7 @@ extern "C"
 			config.baudRate_Bps = 115200U;
 			config.enableTx     = true;
 			config.enableRx     = true;
-			[[maybe_unused]] status_t status = LPUART_Init (uart[BOARD_DEBUG_UART_INSTANCE], &config, ClockFrequency);
+			[[maybe_unused]] status_t status = LPUART_Init (uart[BOARD_DEBUG_UART_INSTANCE], &config, clockFrequency);
 		#elif defined USART_BASE_PTRS
 			const clock_frg_clk_config_t clockConfig
 			{
@@ -275,6 +350,16 @@ extern "C"
 
 		MyPrintf ("Hello Coremark on CM%d core\r\n", __CORTEX_M);
 		MyPrintf ("Compiled at " __DATE__ " - " __TIME__ "\r\n");
+
+		// Clock of the core this code is running on, calculated from the clock registers
+		const uint32_t coreClock = CLOCK_GetFreq (kCLOCK_CoreSysClk);
+		MyPrintf ("Core clock       : %lu.%06lu MHz\r\n", static_cast<unsigned long>(coreClock / 1000000U), static_cast<unsigned long>(coreClock % 1000000U));
+		if (coreClock != SystemCoreClock)
+		{
+			// The SysTick and therefore the time measurement are based on SystemCoreClock
+			MyPrintf ("WARNING: SystemCoreClock is %lu Hz\r\n", static_cast<unsigned long>(SystemCoreClock));
+		}
+
 		#if defined GCC_OPTIONS
 			MyPrintf ("\r\n");
 			MyPrintf (GCC_OPTIONS);
@@ -416,6 +501,38 @@ extern "C"
 				}
 				BLK_CTRL_S_AONMIX->M7_CFG   = BLK_CTRL_S_AONMIX_M7_CFG_INITVTOR(bootaddr);
 				CCM->LPCG[kCLOCK_M7].DIRECT = CCM_LPCG_DIRECT_ON_MASK;
+			}
+		#elif (defined(MIMXRT735S_cm33_core0_SERIES) || defined(MIMXRT758S_cm33_core0_SERIES) || defined(MIMXRT798S_cm33_core0_SERIES))
+			// Start CPU1 (sense domain), compare mcmgr_start_core_internal() of the NXP SDK.
+			// The AHBSC and the main clock of the sense domain are already configured (see above).
+
+			// Power up the SRAM partitions 18 to 29 (SRAM arbiter 1, contains the RAM of CPU1)
+			PMC0->PDRUNCFG2 &= ~0x3FFC0000U;
+			PMC0->PDRUNCFG3 &= ~0x3FFC0000U;
+			POWER_ApplyPD ();
+
+			// When CPU1 is debugged, the debugger script (iMXRT700_Target.js) has already released it from reset and
+			// the debugger has loaded and started its application. CPU1 must not be touched then (once released, it
+			// can't be put back into reset by RSTCTL3).
+			if ((RSTCTL3->PRSTCTL0 & RSTCTL3_PRSTCTL0_CPU1_MASK) != 0UL)
+			{
+				// CPU1 has no access to XSPI0 and can't execute in place. The CPU1 image is linked to its SRAM (memory
+				// map macros of the core1 project) and stored in the flash directly after the CPU0 image ("Additional
+				// Load File" of the core0 project).
+				extern uint32_t __XSPI0_segment_end__[];
+				static constexpr uint32_t Cpu1ImageAddress = 0x00600000;
+				static constexpr uint32_t Cpu1ImageSize    = 0x10000;
+				memcpy (reinterpret_cast<void *>(Cpu1ImageAddress), __XSPI0_segment_end__, Cpu1ImageSize);
+				__DSB ();
+
+				GlikeyWriteEnable (GLIKEY4, 1U);
+				SYSCON3->CPU1_NSVTOR = Cpu1ImageAddress >> 7U;
+				SYSCON3->CPU1_SVTOR  = Cpu1ImageAddress >> 7U;
+				GlikeyClearConfig (GLIKEY4);
+
+				CLOCK_EnableClock (kCLOCK_Cpu1);
+				RESET_ClearPeripheralReset (kCPU1_RST_SHIFT_RSTn);
+				SYSCON3->CPU_STATUS &= ~SYSCON3_CPU_STATUS_CPU_WAIT_MASK;
 			}
 		#endif
 	}

@@ -580,26 +580,23 @@ _Pragma("diag_suppress=Pm120")
  * address is set to align with \a alignbytes.
  */
 #if (defined(FSL_SDK_DRIVER_QUICK_ACCESS_DISABLE) && (FSL_SDK_DRIVER_QUICK_ACCESS_DISABLE + 0))
-#define AT_QUICKACCESS_SECTION_CODE(func) func
-#define AT_QUICKACCESS_SECTION_DATA(var) var
-#define AT_QUICKACCESS_SECTION_DATA_ALIGN(var, alignbytes) SDK_ALIGN(var, alignbytes)
+	#define AT_QUICKACCESS_SECTION_CODE(func) func
+	#define AT_QUICKACCESS_SECTION_DATA(var) var
+	#define AT_QUICKACCESS_SECTION_DATA_ALIGN(var, alignbytes) SDK_ALIGN(var, alignbytes)
 #elif (defined(__ICCARM__))
-#define AT_QUICKACCESS_SECTION_CODE(func) func @"CodeQuickAccess"
-#define AT_QUICKACCESS_SECTION_DATA(var)  var @"DataQuickAccess"
-#define AT_QUICKACCESS_SECTION_DATA_ALIGN(var, alignbytes) \
-    SDK_PRAGMA(data_alignment = alignbytes) var @"DataQuickAccess"
+	#define AT_QUICKACCESS_SECTION_CODE(func) func @"CodeQuickAccess"
+	#define AT_QUICKACCESS_SECTION_DATA(var)  var @"DataQuickAccess"
+	#define AT_QUICKACCESS_SECTION_DATA_ALIGN(var, alignbytes) SDK_PRAGMA(data_alignment = alignbytes) var @"DataQuickAccess"
 #elif (defined(__CC_ARM) || defined(__ARMCC_VERSION))
-#define AT_QUICKACCESS_SECTION_CODE(func) __attribute__((section("CodeQuickAccess"), __noinline__)) func
-#define AT_QUICKACCESS_SECTION_DATA(var)  __attribute__((section("DataQuickAccess"))) var
-#define AT_QUICKACCESS_SECTION_DATA_ALIGN(var, alignbytes) \
-    __attribute__((section("DataQuickAccess"))) __attribute__((aligned(alignbytes))) var
+	#define AT_QUICKACCESS_SECTION_CODE(func) __attribute__((section("CodeQuickAccess"), __noinline__)) func
+	#define AT_QUICKACCESS_SECTION_DATA(var)  __attribute__((section("DataQuickAccess"))) var
+	#define AT_QUICKACCESS_SECTION_DATA_ALIGN(var, alignbytes) __attribute__((section("DataQuickAccess"))) __attribute__((aligned(alignbytes))) var
 #elif (defined(__GNUC__)) || defined(DOXYGEN_OUTPUT)
-#define AT_QUICKACCESS_SECTION_CODE(func) __attribute__((section(".fast"), __noinline__)) func
-#define AT_QUICKACCESS_SECTION_DATA(var)  __attribute__((section(".data"))) var
-#define AT_QUICKACCESS_SECTION_DATA_ALIGN(var, alignbytes) \
-    __attribute__((section("DataQuickAccess"))) var __attribute__((aligned(alignbytes)))
+	#define AT_QUICKACCESS_SECTION_CODE(func) __attribute__((section(".fast"), __noinline__)) func
+	#define AT_QUICKACCESS_SECTION_DATA(var)  __attribute__((section(".data"))) var
+	#define AT_QUICKACCESS_SECTION_DATA_ALIGN(var, alignbytes) __attribute__((section("DataQuickAccess"))) var __attribute__((aligned(alignbytes)))
 #else
-#error Toolchain not supported.
+	#error Toolchain not supported.
 #endif /* QuickAccess section macro */
 /*! @} */
 
