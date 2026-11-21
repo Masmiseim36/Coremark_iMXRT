@@ -1821,6 +1821,123 @@
       <file file_name="$(StudioDir)/source/thumb_crt0.s" />
     </folder>
   </project>
+  <project Name="iMXRT2660-EVK">
+    <configuration
+      CMSIS_CORE="Yes"
+      Name="Common"
+      Placement="XSPI0 (QuadSPI)"
+      Target="MIMXRT2663AHP8A"
+      arm_architecture="v8.1M_Mainline"
+      arm_core_type="Cortex-M85"
+      arm_fp_abi="Hard"
+      arm_fpu_type="FPv5-D16"
+      arm_linker_additional_output_file_gap_fill="0xFF"
+      arm_linker_script_generator_default_fill_pattern="0xFF"
+      arm_linker_stack_size="10240"
+      arm_target_loader_applicable_loaders="Flash"
+      arm_target_loader_default_loader="Flash"
+      arm_target_loader_reset_after_download="No"
+      arm_v8M_has_cmse="Yes"
+      arm_v8M_has_dsp="Yes"
+      c_preprocessor_definitions="XSPI0_APP_IMAGE_OFFSET=0xC000"
+      c_system_include_directories="$(StudioDir)/include;$(PackagesDir)/include;$(TargetsDir)/iMXRText/devices/$(Family);$(TargetsDir)/iMXRText/devices/$(Family)/periph"
+      c_user_include_directories="./drivers/2660;./drivers;./boards/2660"
+      debug_register_definition_file="$(TargetsDir)/iMXRText/devices/$(Family)/$(DeviceName)_Registers.xml"
+      debug_startup_completion_point="main"
+      linker_memory_map_file="$(TargetsDir)/iMXRText/devices/$(Family)/MemoryMap_MIMXRT266x.xml"
+      linker_memory_map_macros="ITCM_SIZE=0x00040000;DTCM_SIZE=0x00040000"
+      linker_section_placement_file="$(TargetsDir)/iMXRText/placement_flexspi.xml"
+      linker_section_placement_macros="FLASH_NAME=XSPI0;RAM_NAME=OCRAM0;VECTOR_OFFSET=0xC000"
+      macros="DeviceName=MIMXRT2663;Family=iMXRT2660;Core=CM85"
+      project_directory=""
+      project_type="Executable"
+      property_groups_file_path="$(TargetsDir)/iMXRText/propertyGroups.xml"
+      target_connect_script="Connect()"
+      target_get_partname_script="GetPartName()"
+      target_match_partname_script="MatchPartName(&quot;$(Family)&quot;)"
+      target_reset_script="Reset()"
+      target_script_file="$(TargetsDir)/iMXRText/iMXRT_Target.js"
+      target_trace_initialize_script="EnableTrace(&quot;$(TraceInterfaceType)&quot;)" />
+    <configuration
+      Name="Flash"
+      arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
+      arm_target_loader_parameter="5" />
+    <folder Name="coremark">
+      <file file_name="core_list_join.c" />
+      <file file_name="core_main.c" />
+      <file file_name="core_matrix.c" />
+      <file file_name="core_portme.cpp" />
+      <file file_name="core_portme.h" />
+      <file file_name="core_state.c" />
+      <file file_name="core_util.c" />
+      <file file_name="coremark.h" />
+    </folder>
+    <folder Name="drivers">
+      <file file_name="drivers/2660/fsl_clock.c" />
+      <file file_name="drivers/2660/fsl_clock.h" />
+      <file file_name="drivers/2660/fsl_common.c" />
+      <file file_name="drivers/2660/fsl_common.h" />
+      <file file_name="drivers/2660/fsl_common_arm.c" />
+      <file file_name="drivers/2660/fsl_common_arm.h" />
+      <file file_name="drivers/2660/fsl_iomuxc.h" />
+      <file file_name="drivers/fsl_lpuart.c" />
+      <file file_name="drivers/fsl_lpuart.h" />
+      <file file_name="drivers/2660/fsl_memcon.c" />
+      <file file_name="drivers/2660/fsl_memcon.h" />
+      <file file_name="drivers/2660/fsl_modcon.c" />
+      <file file_name="drivers/2660/fsl_modcon.h" />
+      <file file_name="drivers/2660/fsl_pdcon.c" />
+      <file file_name="drivers/2660/fsl_pdcon.h" />
+      <file file_name="drivers/2660/fsl_pmu.c" />
+      <file file_name="drivers/2660/fsl_pmu.h" />
+      <file file_name="drivers/2660/fsl_power.c" />
+      <file file_name="drivers/2660/fsl_power.h" />
+      <file file_name="drivers/2660/fsl_powercon.c" />
+      <file file_name="drivers/2660/fsl_powercon.h" />
+      <file file_name="drivers/2660/fsl_reset.h" />
+      <file file_name="drivers/2660/fsl_trdc_soc.h" />
+      <file file_name="drivers/2660/fsl_vbatcon.c" />
+      <file file_name="drivers/2660/fsl_vbatcon.h" />
+    </folder>
+    <folder Name="src">
+      <file file_name="boards/2660/board.c" />
+      <file file_name="boards/2660/board.h" />
+      <file file_name="boards/2660/clock_config.c" />
+      <file file_name="boards/2660/clock_config.h" />
+      <file file_name="boards/2660/pin_mux.c" />
+      <file file_name="boards/2660/pin_mux.h" />
+    </folder>
+    <folder Name="System Files">
+      <configuration
+        Name="Common"
+        default_code_section=".init"
+        default_const_section=".init_rodata"
+        default_data_section=".data"
+        default_zeroed_section=".bss"
+        link_time_optimization="No" />
+      <folder
+        Name="periph"
+        exclude=""
+        filter="*.*"
+        path="$(TargetsDir)/iMXRText/devices/$(Family)/periph"
+        recurse="No" />
+      <file file_name="$(TargetsDir)/iMXRText/devices/$(Family)/$(DeviceName).h" />
+      <file file_name="$(TargetsDir)/iMXRText/devices/$(Family)/$(DeviceName)_COMMON.h" />
+      <file file_name="$(TargetsDir)/iMXRText/devices/$(Family)/$(DeviceName)_features.h" />
+      <file file_name="$(TargetsDir)/iMXRText/devices/$(Family)/fsl_device_registers.h" />
+      <file file_name="$(TargetsDir)/iMXRText/iMXRT_Target.js" />
+      <file file_name="placement_flexspi.xml" />
+      <file file_name="$(TargetsDir)/iMXRText/devices/$(Family)/startup_$(DeviceName).s" />
+      <file file_name="$(TargetsDir)/iMXRText/devices/$(Family)/system_$(DeviceName).c" />
+      <file file_name="$(TargetsDir)/iMXRText/devices/$(Family)/system_$(DeviceName).h" />
+      <file file_name="$(StudioDir)/source/thumb_crt0.s" />
+    </folder>
+    <folder Name="XIP">
+      <file file_name="XiP/flexspi_container_config.c" />
+      <file file_name="XiP/flexspi_container_config.h" />
+      <file file_name="XiP/xspi_boot.c" />
+    </folder>
+  </project>
   <project Name="iMXRT600-EVK">
     <configuration
       CMSIS_CORE="Yes"

@@ -60,7 +60,7 @@ extern "C"
 		volatile ee_s32 seed2_volatile=0x8;
 		volatile ee_s32 seed3_volatile=0x8;
 	#endif
-	#if __CORTEX_M == 7
+	#if __CORTEX_M == 7 || __CORTEX_M == 85
 		volatile ee_s32 seed4_volatile = 50000;
 	#else
 		volatile ee_s32 seed4_volatile = 15000;
@@ -210,9 +210,15 @@ extern "C"
 		#endif
 
 		// Initialize board hardware.
-		BOARD_ConfigMPU       ();
-		BOARD_InitPins        ();
-		BOARD_BootClockRUN    ();
+		#if (defined(MIMXRT2660_SERIES) || defined(MIMXRT2661_SERIES) || defined(MIMXRT2662_SERIES) || defined(MIMXRT2663_SERIES))
+			// MPU, power framework and boot clocks (HP run: 1 GHz) of the iMXRT2660
+			BOARD_CommonSetting   ();
+			BOARD_InitPins        ();
+		#else
+			BOARD_ConfigMPU       ();
+			BOARD_InitPins        ();
+			BOARD_BootClockRUN    ();
+		#endif
 
 		#if (defined(MIMXRT735S_cm33_core0_SERIES) || defined(MIMXRT758S_cm33_core0_SERIES) || defined(MIMXRT798S_cm33_core0_SERIES))
 			// Maximum clock: CPU0 325MHz needs VDD2 1.1V, CPU1 250MHz needs VDD1 1.1V. Both are supplied by the PMIC
@@ -314,6 +320,10 @@ extern "C"
 				CLOCK_ControlGate  (clocks[BOARD_DEBUG_UART_INSTANCE], kCLOCK_On);
 
 				const uint32_t clockFrequency = CLOCK_GetRootClockFreq (RootClocks[BOARD_DEBUG_UART_INSTANCE]);
+			#elif (defined(MIMXRT2660_SERIES) || defined(MIMXRT2661_SERIES) || defined(MIMXRT2662_SERIES) || defined(MIMXRT2663_SERIES))
+				// The clock root of the LPUART0 is configured by BOARD_InitBootClocks (PERI3, 80 MHz),
+				// the clock gate is opened by LPUART_Init
+				uint32_t clockFrequency = CLOCK_GetRootClockFreq (kCLOCK_Root_MAIN_lpuart0_fclk);
 			#else
 				#error "unknon controller family"
 			#endif
