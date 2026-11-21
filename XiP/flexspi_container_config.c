@@ -34,7 +34,7 @@ const container container_data =
 		CNT_FUSE_VER,
 		CNT_NUM_IMG,
 		sizeof(cnt_hdr) + CNT_NUM_IMG * sizeof(image_entry),
-		0
+		CNT_CERT_VER
 	},
 	{{
 		IMAGE_OFFSET,
