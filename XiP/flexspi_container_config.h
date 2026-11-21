@@ -24,17 +24,29 @@
 /* Container header */
 #define CNT_TAG_HEADER 0x87
 #define CNT_SIZE       (uint16_t)(sizeof(container))
-#define CNT_VERSION    0x00
+#if defined XIP_BOOT_XSPI0
+	// iMXRT2660: container version 2 (compare NXP SDK fsl_boot_container.h)
+	#define CNT_VERSION    0x02
+	#define CNT_FUSE_VER   1
+	#define CNT_CERT_VER   1    // the 16 bit field behind the signature block offset of the container header
+#else
+	#define CNT_VERSION    0x00
+	#define CNT_FUSE_VER   0
+	#define CNT_CERT_VER   0
+#endif
 #define CNT_NUM_IMG    1
-#define CNT_FUSE_VER   0
 #define CNT_SW_VER     0
 #define CNT_FLAGS      0x00000000 // Container not authenticated
 
-#define IMG_FLAGS 0x00000213      // Non-encrypted, SHA512, CM33, Executable
+#define IMG_FLAGS 0x00000213      // Non-encrypted, SHA512, CM33 (CM85 for iMXRT2660: core ID 1), Executable
 
 #define SGNBK_TAG     0x90
 #define SGNBK_SIZE    (uint16_t)(sizeof(sign_block))
-#define SGNBK_VERSION 0x00
+#if defined XIP_BOOT_XSPI0
+	#define SGNBK_VERSION 0x01
+#else
+	#define SGNBK_VERSION 0x00
+#endif
 
 typedef struct __attribute__((packed)) _cnt_hdr_
 {
@@ -130,6 +142,21 @@ typedef struct __attribute__((packed)) _container_
 		extern const uint32_t __FlexSPI2_segment_used_size__[];
 		#define IMAGE_OFFSET        ((uint32_t)__vectors_start__)
 		#define IMAGE_SIZE          ((uint32_t)__FlexSPI2_segment_used_size__)
+		#define IMAGE_LOAD_ADDRESS  ((uint32_t)__vectors_start__)
+		#define IMAGE_ENTRY_ADDRESS ((uint32_t)__vectors_start__)
+	#elif defined XIP_BOOT_XSPI0
+		// iMXRT2660 (compare NXP SDK: m_container_offset = 0x1000, m_app_image_offset = 0xC000)
+		// The image offset of the container is relative to the container header. The application image (the vector
+		// table) starts at XSPI0_APP_IMAGE_OFFSET, which has to be identical to the linker macro VECTOR_OFFSET.
+		// Both are set by the project macro VectorOffset.
+		#if !defined XSPI0_APP_IMAGE_OFFSET
+			#error "XSPI0_APP_IMAGE_OFFSET not defined. It has to match the linker macro VECTOR_OFFSET"
+		#endif
+		#define XSPI0_CONTAINER_OFFSET 0x1000
+		extern const uint32_t __vectors_start__[];
+		extern const uint32_t __XSPI0_segment_used_size__[];
+		#define IMAGE_OFFSET        (XSPI0_APP_IMAGE_OFFSET - XSPI0_CONTAINER_OFFSET)
+		#define IMAGE_SIZE          ((uint32_t)__XSPI0_segment_used_size__ - XSPI0_APP_IMAGE_OFFSET)
 		#define IMAGE_LOAD_ADDRESS  ((uint32_t)__vectors_start__)
 		#define IMAGE_ENTRY_ADDRESS ((uint32_t)__vectors_start__)
 	#endif

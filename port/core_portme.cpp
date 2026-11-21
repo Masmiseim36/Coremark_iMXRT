@@ -1,4 +1,4 @@
-/* Copyright 2021 Markus Klein
+/* Copyright 2021-2026 Markus Klein
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@ limitations under the License. */
 #include <cstdint>
 #include "fsl_device_registers.h"
 #include "fsl_clock.h"
+#include "board.h"
 #include "port.h"
 #include "uart_print.h"
 
@@ -42,7 +43,7 @@ extern "C"
 		volatile ee_s32 seed2_volatile=0x8;
 		volatile ee_s32 seed3_volatile=0x8;
 	#endif
-	#if __CORTEX_M == 7
+	#if __CORTEX_M == 7 || __CORTEX_M == 85
 		volatile ee_s32 seed4_volatile = 50000;
 	#else
 		volatile ee_s32 seed4_volatile = 15000;
