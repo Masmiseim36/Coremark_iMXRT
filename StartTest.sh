@@ -11,11 +11,13 @@
 # the benchmark runs and the score (CoreMark iterations per second) is shown in the summary. The
 # complete UART output of every run is saved in out/uart/.
 #
-# Dual core devices (iMXRT1160 / 1170 / 1180 / 1186):
+# Dual core devices (iMXRT1160 / 1170 / 1180 / 1186 / 700):
 #   The secondary core is listed in "debug_dependent_projects" ("Debug Additional Projects") of
 #   the main core. CrossLoad downloads both images with a single call, and wait_for_exit.js
 #   starts both cores and waits for the end of the benchmark on each of them. Every core appears
 #   as a separate row in the summary.
+#   If every core has its own console (iMXRT700: COM port of core0 and of core1), give one port
+#   per core with --uart, main core first.
 #
 # Requires a CrossWorks version with multi-core support in CrossLoad (script method
 # Debug.getdebugprojects(), CrossWorks 5.5 nightly builds).
@@ -66,8 +68,9 @@ Options:
                                                                     (default: 600)
   -P, --profiles LIST        comma separated profile labels         (default: all)
                              available: $ProfileLabels
-  -u, --uart PORT            serial port of the target console, e.g. COM3 or /dev/ttyACM0;
-                             the benchmark results are captured and shown in the summary
+  -u, --uart PORT[,PORT]     serial port of the target console, e.g. COM3 or /dev/ttyACM0;
+                             the benchmark results are captured and shown in the summary.
+                             A comma separated list gives one port per core (main core first)
                                                                     (default: no capture)
   -b, --build-only           build only, do not touch the target
   -e, --stop-on-error        stop at the first failing run          (default: continue)
@@ -84,6 +87,7 @@ Examples:
   $(basename "$0") iMXRT1060-EVK
   $(basename "$0") -P "O3,O2" -p 000123456789 "iMXRT1160-EVK CM7" iMXRT1060-EVK
   $(basename "$0") --uart COM3 -P O3 iMXRT1060-EVK
+  $(basename "$0") --uart COM16,COM17 -P O3 "iMXRT700-EVK core0"
   $(basename "$0") --build-only all
 EOF
 }
@@ -209,14 +213,20 @@ for File in "$SolutionFile" "$WaitScript"; do
 	[ -f "$File" ] || Fail "'$File' not found."
 done
 
-# Serial port: under Windows (Git Bash / MSYS) COMn is the device /dev/ttyS(n-1)
-UartDevice="$UartPort"
-if [[ "$UartPort" =~ ^[Cc][Oo][Mm]([0-9]+)$ ]]; then
-	UartDevice="/dev/ttyS$((BASH_REMATCH[1] - 1))"
-fi
-if [ -n "$UartDevice" ] && [ "$SkipLoad" != 1 ] && [ "$DryRun" != 1 ]; then
-	[ -c "$UartDevice" ] || Fail "Serial port '$UartPort' ($UartDevice) not found."
-fi
+# Serial ports, one per core (main core first): under Windows (Git Bash / MSYS) COMn is the
+# device /dev/ttyS(n-1)
+UartPorts=()
+UartDevices=()
+[ -n "$UartPort" ] && IFS=',' read -r -a UartPorts <<< "$UartPort"
+for UartIndex in "${!UartPorts[@]}"; do
+	UartDevices[$UartIndex]="${UartPorts[$UartIndex]}"
+	if [[ "${UartPorts[$UartIndex]}" =~ ^[Cc][Oo][Mm]([0-9]+)$ ]]; then
+		UartDevices[$UartIndex]="/dev/ttyS$((BASH_REMATCH[1] - 1))"
+	fi
+	if [ "$SkipLoad" != 1 ] && [ "$DryRun" != 1 ]; then
+		[ -c "${UartDevices[$UartIndex]}" ] || Fail "Serial port '${UartPorts[$UartIndex]}' (${UartDevices[$UartIndex]}) not found."
+	fi
+done
 
 # Print (and, unless --dry-run is given, execute) a command
 Run ()
@@ -490,72 +500,117 @@ RecordBuilt ()
 # UART capture
 # ---------------------------------------------------------------------------------------------
 # The target prints the result of every core as a block of lines, which ends with "Coremark done -
-# CM7" (or CM4, CM33). Both cores of a dual core device use the same UART, their blocks follow one
-# another. The core is taken from the CM<n> suffix of the project name (iMXRT1170-EVK CM4 -> CM4)
-# or, if the name has no such suffix, from macros Core= in the solution (iMXRT600-EVK -> CM33).
-declare -A UartScores
-UartPid=""
-UartLog=""
+# CM7" (or CM4, CM33). With a single port both cores of a dual core device use the same UART, their
+# blocks follow one another. The core is taken from the CM<n> suffix of the project name
+# (iMXRT1170-EVK CM4 -> CM4) or, if the name has no such suffix, from macros Core= in the solution
+# (iMXRT600-EVK -> CM33). With one port per core (iMXRT700), core n prints on port n.
+declare -A UartScores	# "<port index>|<core>" -> score
+UartPids=()
+UartFds=()
+UartLogs=()
 
 # StartUart <log file>
-# Starts to write everything which the target sends to the log file. The serial port is opened by
-# the shell (file descriptor 9) and stays open, because the port settings are lost when it is closed.
+# Starts to write everything which the target sends to the log file (one file per port, the port
+# name is appended if there are several). The serial ports are opened by the shell and stay open,
+# because the port settings are lost when a port is closed.
 StartUart ()
 {
-	[ -n "$UartDevice" ] && [ "$DryRun" != 1 ] || return 0
-	UartLog="$1"
-	mkdir -p "$(dirname "$UartLog")"
-	if ! exec 9< "$UartDevice"; then
-		echo "Warning: cannot open $UartDevice, the results are not captured."
-		UartDevice=""
-		return 0
-	fi
-	stty "$UartBaud" cs8 -parenb -cstopb -echo -icanon -ixon -ixoff -icrnl -inlcr -opost clocal min 1 time 0 <&9
-	cat <&9 >> "$UartLog" &
-	UartPid=$!
+	[ ${#UartDevices[@]} -gt 0 ] && [ "$DryRun" != 1 ] || return 0
+	local Base="${1%.log}" Index Fd Log
+	mkdir -p "$(dirname "$Base")"
+	UartPids=()
+	UartFds=()
+	UartLogs=()
+	for Index in "${!UartDevices[@]}"; do
+		Log="$Base.log"
+		[ ${#UartDevices[@]} -gt 1 ] && Log="${Base}_${UartPorts[$Index]}.log"
+		if ! exec {Fd}< "${UartDevices[$Index]}"; then
+			echo "Warning: cannot open ${UartPorts[$Index]} (${UartDevices[$Index]}), its results are not captured."
+			continue
+		fi
+		stty "$UartBaud" cs8 -parenb -cstopb -echo -icanon -ixon -ixoff -icrnl -inlcr -opost clocal min 1 time 0 <&$Fd
+		cat <&$Fd >> "$Log" &
+		UartPids[$Index]=$!
+		UartFds[$Index]=$Fd
+		UartLogs[$Index]="$Log"
+	done
 	# Discard what the driver had buffered before the port was opened
 	sleep 1
-	: > "$UartLog"
+	for Log in "${UartLogs[@]}"; do
+		: > "$Log"
+	done
 }
 
-# StopUart: ends the capture and reads the scores from the log file into UartScores
+# StopUart: ends the capture and reads the scores from the log files into UartScores
 StopUart ()
 {
-	[ -n "$UartPid" ] || return 0
-	sleep 1		# the last characters of the target may still be on their way
-	kill "$UartPid"
-	wait "$UartPid" 2>/dev/null
-	exec 9<&-
-	UartPid=""
-
-	local Core Rate Valid
 	UartScores=()
-	while IFS='|' read -r Core Rate Valid; do
-		if [ -z "$Rate" ]; then
-			UartScores[$Core]="no result"
-		elif [ -z "$Valid" ]; then
-			UartScores[$Core]="$Rate it/s (NOT VALIDATED)"
-		else
-			UartScores[$Core]="$Rate it/s"
-		fi
-	done < <(tr -d '\r' < "$UartLog" | awk '
-		/CoreMark Size/                { Rate = ""; Valid = "" }
-		/^Iterations\/Sec/             { Rate = sprintf("%.2f", $3) }
-		/Correct operation validated/  { Valid = "yes" }
-		/^Coremark done - /            { print $NF "|" Rate "|" Valid }
-	')
+	[ ${#UartPids[@]} -gt 0 ] || return 0
+	sleep 1		# the last characters of the target may still be on their way
+	local Index Fd Core Rate Valid
+	for Index in "${!UartPids[@]}"; do
+		kill "${UartPids[$Index]}"
+		wait "${UartPids[$Index]}" 2>/dev/null
+		Fd="${UartFds[$Index]}"
+		exec {Fd}<&-
+	done
+	UartPids=()
+	UartFds=()
+
+	for Index in "${!UartLogs[@]}"; do
+		while IFS='|' read -r Core Rate Valid; do
+			if [ -z "$Rate" ]; then
+				UartScores["$Index|$Core"]="no result"
+			elif [ -z "$Valid" ]; then
+				UartScores["$Index|$Core"]="$Rate it/s (NOT VALIDATED)"
+			else
+				UartScores["$Index|$Core"]="$Rate it/s"
+			fi
+		done < <(tr -d '\r' < "${UartLogs[$Index]}" | awk '
+			/CoreMark Size/                { Rate = ""; Valid = "" }
+			/^Iterations\/Sec/             { Rate = sprintf("%.2f", $3) }
+			/Correct operation validated/  { Valid = "yes" }
+			/^Coremark done - /            { print $NF "|" Rate "|" Valid }
+		')
+	done
 }
 
-# UartScoreOf <project>: the score of the core of the project, empty if the UART is not captured
+# CoreIndexOf <main project> <core project>: 0 for the main core, n for the n-th secondary core
+CoreIndexOf ()
+{
+	local Index=0 Core
+	local -a Cores
+	[ "$1" = "$2" ] && { echo 0; return; }
+	IFS=';' read -r -a Cores <<< "${Secondaries[$1]}"
+	for Core in "${Cores[@]}"; do
+		Index=$((Index + 1))
+		[ "$Core" = "$2" ] && { echo $Index; return; }
+	done
+	echo 0
+}
+
+# UartScoreOf <project> <core index>: the score of the core of the project, empty if the UART is
+# not captured
 UartScoreOf ()
 {
-	local Core="${ProjectCores[$1]:-CM7}"
+	[ ${#UartDevices[@]} -gt 0 ] && [ ${#UartLogs[@]} -gt 0 ] || return 0
+	local Core="${ProjectCores[$1]:-CM7}" Port=0 Key Count=0 Found=""
 	[[ "$1" =~ CM([0-9]+)$ ]] && Core="CM${BASH_REMATCH[1]}"
-	[ -n "$UartDevice" ] && [ -n "$UartLog" ] || return 0
-	if [ -n "${UartScores[$Core]:-}" ]; then
-		echo "${UartScores[$Core]}"
-	elif [ ${#UartScores[@]} -eq 1 ]; then
-		echo "${UartScores[*]}"
+	[ ${#UartDevices[@]} -gt 1 ] && Port="$2"
+	if [ -n "${UartScores["$Port|$Core"]:-}" ]; then
+		echo "${UartScores["$Port|$Core"]}"
+		return
+	fi
+	# The core name is not known (no CM<n>): take the only result of the port. If all cores share
+	# one port, it belongs to the main core.
+	for Key in "${!UartScores[@]}"; do
+		if [[ "$Key" == "$Port|"* ]]; then
+			Count=$((Count + 1))
+			Found="${UartScores[$Key]}"
+		fi
+	done
+	if [ $Count -eq 1 ] && { [ ${#UartDevices[@]} -gt 1 ] || [ "$2" = 0 ]; }; then
+		echo "$Found"
 	else
 		echo "no result"
 	fi
@@ -629,7 +684,7 @@ LoadAndWait ()
 		# The script writes one line "<debug project>|<state>" per core
 		while IFS='|' read -r Name State; do
 			CoreProject="${Name%_$BuildConfig}"
-			RecordCore "$CoreProject" "$Label" "${State%$'\r'}" "$(UartScoreOf "$CoreProject")"
+			RecordCore "$CoreProject" "$Label" "${State%$'\r'}" "$(UartScoreOf "$CoreProject" "$(CoreIndexOf "$Project" "$CoreProject")")"
 		done < "$ResultFile"
 	fi
 }
