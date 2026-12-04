@@ -9,6 +9,7 @@
     build_intermediate_directory="out/$(ProjectName) $(Configuration)"
     build_output_directory="bin/$(ProjectName) $(Configuration)"
     c_preprocessor_definitions="__THUMB;VECTORS_IN_RAM=1;STARTUP_FROM_RESET=1;PRINTF_FLOAT_ENABLE=1;INITIALIZE_TCM_SECTIONS=1;SERIAL_PORT_TYPE_UART=1"
+    c_user_include_directories=".;./coremark;./port"
     default_code_section=".fast"
     default_const_section=".rodata_tcm"
     default_data_section=".data_tcm"
@@ -72,15 +73,22 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="80" />
+    <folder Name="board">
+      <file file_name="boards/1180/board.c" />
+      <file file_name="boards/1180/board.h" />
+      <file file_name="boards/1180/clock_config.c" />
+      <file file_name="boards/1180/clock_config.h" />
+      <file file_name="boards/1180/config.h" />
+      <file file_name="boards/1180/pin_mux.c" />
+      <file file_name="boards/1180/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1180/cm33/fsl_cache.c" />
@@ -107,14 +115,18 @@
       <file file_name="drivers/fsl_s3mu.c" />
       <file file_name="drivers/fsl_s3mu.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1180/board.c" />
-      <file file_name="boards/1180/board.h" />
-      <file file_name="boards/1180/clock_config.c" />
-      <file file_name="boards/1180/clock_config.h" />
-      <file file_name="boards/1180/config.h" />
-      <file file_name="boards/1180/pin_mux.c" />
-      <file file_name="boards/1180/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_600.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -202,15 +214,22 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="80" />
+    <folder Name="board">
+      <file file_name="boards/1180/board.c" />
+      <file file_name="boards/1180/board.h" />
+      <file file_name="boards/1180/clock_config.c" />
+      <file file_name="boards/1180/clock_config.h" />
+      <file file_name="boards/1180/config.h" />
+      <file file_name="boards/1180/pin_mux.c" />
+      <file file_name="boards/1180/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1180/cm7/fsl_cache.c" />
@@ -240,14 +259,17 @@
       <file file_name="drivers/fsl_s3mu.c" />
       <file file_name="drivers/fsl_s3mu.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1180/board.c" />
-      <file file_name="boards/1180/board.h" />
-      <file file_name="boards/1180/clock_config.c" />
-      <file file_name="boards/1180/clock_config.h" />
-      <file file_name="boards/1180/config.h" />
-      <file file_name="boards/1180/pin_mux.c" />
-      <file file_name="boards/1180/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -311,15 +333,21 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1010/board.c" />
+      <file file_name="boards/1010/board.h" />
+      <file file_name="boards/1010/clock_config.c" />
+      <file file_name="boards/1010/clock_config.h" />
+      <file file_name="boards/1010/pin_mux.c" />
+      <file file_name="boards/1010/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1010/fsl_cache.c" />
@@ -340,13 +368,17 @@
       <file file_name="drivers/fsl_romapi.c" />
       <file file_name="drivers/fsl_romapi.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1010/board.c" />
-      <file file_name="boards/1010/board.h" />
-      <file file_name="boards/1010/clock_config.c" />
-      <file file_name="boards/1010/clock_config.h" />
-      <file file_name="boards/1010/pin_mux.c" />
-      <file file_name="boards/1010/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -418,15 +450,21 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1015/board.c" />
+      <file file_name="boards/1015/board.h" />
+      <file file_name="boards/1015/clock_config.c" />
+      <file file_name="boards/1015/clock_config.h" />
+      <file file_name="boards/1015/pin_mux.c" />
+      <file file_name="boards/1015/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1015/fsl_cache.c" />
@@ -445,13 +483,17 @@
       <file file_name="drivers/fsl_lpuart.c" />
       <file file_name="drivers/fsl_lpuart.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1015/board.c" />
-      <file file_name="boards/1015/board.h" />
-      <file file_name="boards/1015/clock_config.c" />
-      <file file_name="boards/1015/clock_config.h" />
-      <file file_name="boards/1015/pin_mux.c" />
-      <file file_name="boards/1015/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -523,15 +565,21 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1020/board.c" />
+      <file file_name="boards/1020/board.h" />
+      <file file_name="boards/1020/clock_config.c" />
+      <file file_name="boards/1020/clock_config.h" />
+      <file file_name="boards/1020/pin_mux.c" />
+      <file file_name="boards/1020/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1020/fsl_cache.c" />
@@ -550,13 +598,17 @@
       <file file_name="drivers/fsl_lpuart.c" />
       <file file_name="drivers/fsl_lpuart.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1020/board.c" />
-      <file file_name="boards/1020/board.h" />
-      <file file_name="boards/1020/clock_config.c" />
-      <file file_name="boards/1020/clock_config.h" />
-      <file file_name="boards/1020/pin_mux.c" />
-      <file file_name="boards/1020/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -628,15 +680,21 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Loader)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1024/board.c" />
+      <file file_name="boards/1024/board.h" />
+      <file file_name="boards/1024/clock_config.c" />
+      <file file_name="boards/1024/clock_config.h" />
+      <file file_name="boards/1024/pin_mux.c" />
+      <file file_name="boards/1024/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1024/fsl_cache.c" />
@@ -655,13 +713,17 @@
       <file file_name="drivers/fsl_lpuart.c" />
       <file file_name="drivers/fsl_lpuart.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1024/board.c" />
-      <file file_name="boards/1024/board.h" />
-      <file file_name="boards/1024/clock_config.c" />
-      <file file_name="boards/1024/clock_config.h" />
-      <file file_name="boards/1024/pin_mux.c" />
-      <file file_name="boards/1024/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -737,15 +799,21 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1040/board.c" />
+      <file file_name="boards/1040/board.h" />
+      <file file_name="boards/1040/clock_config.c" />
+      <file file_name="boards/1040/clock_config.h" />
+      <file file_name="boards/1040/pin_mux.c" />
+      <file file_name="boards/1040/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1040/fsl_cache.c" />
@@ -764,13 +832,17 @@
       <file file_name="drivers/fsl_lpuart.c" />
       <file file_name="drivers/fsl_lpuart.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1040/board.c" />
-      <file file_name="boards/1040/board.h" />
-      <file file_name="boards/1040/clock_config.c" />
-      <file file_name="boards/1040/clock_config.h" />
-      <file file_name="boards/1040/pin_mux.c" />
-      <file file_name="boards/1040/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -842,15 +914,21 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="1" />
+    <folder Name="board">
+      <file file_name="boards/1050/board.c" />
+      <file file_name="boards/1050/board.h" />
+      <file file_name="boards/1050/clock_config.c" />
+      <file file_name="boards/1050/clock_config.h" />
+      <file file_name="boards/1050/pin_mux.c" />
+      <file file_name="boards/1050/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1050/fsl_cache.c" />
@@ -869,13 +947,17 @@
       <file file_name="drivers/fsl_lpuart.c" />
       <file file_name="drivers/fsl_lpuart.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1050/board.c" />
-      <file file_name="boards/1050/board.h" />
-      <file file_name="boards/1050/clock_config.c" />
-      <file file_name="boards/1050/clock_config.h" />
-      <file file_name="boards/1050/pin_mux.c" />
-      <file file_name="boards/1050/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -947,15 +1029,21 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1060/board.c" />
+      <file file_name="boards/1060/board.h" />
+      <file file_name="boards/1060/clock_config.c" />
+      <file file_name="boards/1060/clock_config.h" />
+      <file file_name="boards/1060/pin_mux.c" />
+      <file file_name="boards/1060/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1060/fsl_cache.c" />
@@ -974,13 +1062,17 @@
       <file file_name="drivers/fsl_lpuart.c" />
       <file file_name="drivers/fsl_lpuart.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1060/board.c" />
-      <file file_name="boards/1060/board.h" />
-      <file file_name="boards/1060/clock_config.c" />
-      <file file_name="boards/1060/clock_config.h" />
-      <file file_name="boards/1060/pin_mux.c" />
-      <file file_name="boards/1060/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -1052,15 +1144,23 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="80" />
+    <folder Name="board">
+      <file file_name="boards/1064/board.c" />
+      <file file_name="boards/1064/board.h" />
+      <file file_name="boards/1064/clock_config.c" />
+      <file file_name="boards/1064/clock_config.h" />
+      <file file_name="boards/1064/dcd.c" />
+      <file file_name="boards/1064/dcd.h" />
+      <file file_name="boards/1064/pin_mux.c" />
+      <file file_name="boards/1064/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1060/fsl_cache.c" />
@@ -1079,15 +1179,17 @@
       <file file_name="drivers/fsl_lpuart.c" />
       <file file_name="drivers/fsl_lpuart.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1064/board.c" />
-      <file file_name="boards/1064/board.h" />
-      <file file_name="boards/1064/clock_config.c" />
-      <file file_name="boards/1064/clock_config.h" />
-      <file file_name="boards/1064/dcd.c" />
-      <file file_name="boards/1064/dcd.h" />
-      <file file_name="boards/1064/pin_mux.c" />
-      <file file_name="boards/1064/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -1164,15 +1266,22 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1160/board.c" />
+      <file file_name="boards/1160/board.h" />
+      <file file_name="boards/1160/clock_config.c" />
+      <file file_name="boards/1160/clock_config.h" />
+      <file file_name="boards/1160/config.h" />
+      <file file_name="boards/1160/pin_mux.c" />
+      <file file_name="boards/1160/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/fsl_anatop_ai.c" />
@@ -1197,14 +1306,17 @@
       <file file_name="drivers/fsl_pmu.c" />
       <file file_name="drivers/fsl_pmu.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1160/board.c" />
-      <file file_name="boards/1160/board.h" />
-      <file file_name="boards/1160/clock_config.c" />
-      <file file_name="boards/1160/clock_config.h" />
-      <file file_name="boards/1160/config.h" />
-      <file file_name="boards/1160/pin_mux.c" />
-      <file file_name="boards/1160/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -1270,15 +1382,22 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1160/board.c" />
+      <file file_name="boards/1160/board.h" />
+      <file file_name="boards/1160/clock_config.c" />
+      <file file_name="boards/1160/clock_config.h" />
+      <file file_name="boards/1160/config.h" />
+      <file file_name="boards/1160/pin_mux.c" />
+      <file file_name="boards/1160/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/fsl_anatop_ai.c" />
@@ -1303,14 +1422,17 @@
       <file file_name="drivers/fsl_pmu.c" />
       <file file_name="drivers/fsl_pmu.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1160/board.c" />
-      <file file_name="boards/1160/board.h" />
-      <file file_name="boards/1160/clock_config.c" />
-      <file file_name="boards/1160/clock_config.h" />
-      <file file_name="boards/1160/config.h" />
-      <file file_name="boards/1160/pin_mux.c" />
-      <file file_name="boards/1160/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -1389,15 +1511,22 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1170/board.c" />
+      <file file_name="boards/1170/board.h" />
+      <file file_name="boards/1170/clock_config.c" />
+      <file file_name="boards/1170/clock_config.h" />
+      <file file_name="boards/1170/config.h" />
+      <file file_name="boards/1170/pin_mux.c" />
+      <file file_name="boards/1170/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/fsl_anatop_ai.c" />
@@ -1422,14 +1551,17 @@
       <file file_name="drivers/fsl_pmu.c" />
       <file file_name="drivers/fsl_pmu.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1170/board.c" />
-      <file file_name="boards/1170/board.h" />
-      <file file_name="boards/1170/clock_config.c" />
-      <file file_name="boards/1170/clock_config.h" />
-      <file file_name="boards/1170/config.h" />
-      <file file_name="boards/1170/pin_mux.c" />
-      <file file_name="boards/1170/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -1497,15 +1629,22 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1170/board.c" />
+      <file file_name="boards/1170/board.h" />
+      <file file_name="boards/1170/clock_config.c" />
+      <file file_name="boards/1170/clock_config.h" />
+      <file file_name="boards/1170/config.h" />
+      <file file_name="boards/1170/pin_mux.c" />
+      <file file_name="boards/1170/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/fsl_anatop_ai.c" />
@@ -1530,14 +1669,17 @@
       <file file_name="drivers/fsl_pmu.c" />
       <file file_name="drivers/fsl_pmu.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1170/board.c" />
-      <file file_name="boards/1170/board.h" />
-      <file file_name="boards/1170/clock_config.c" />
-      <file file_name="boards/1170/clock_config.h" />
-      <file file_name="boards/1170/config.h" />
-      <file file_name="boards/1170/pin_mux.c" />
-      <file file_name="boards/1170/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -1620,15 +1762,22 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1180/board.c" />
+      <file file_name="boards/1180/board.h" />
+      <file file_name="boards/1180/clock_config.c" />
+      <file file_name="boards/1180/clock_config.h" />
+      <file file_name="boards/1180/config.h" />
+      <file file_name="boards/1180/pin_mux.c" />
+      <file file_name="boards/1180/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1180/cm33/fsl_cache.c" />
@@ -1655,14 +1804,17 @@
       <file file_name="drivers/fsl_s3mu.c" />
       <file file_name="drivers/fsl_s3mu.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1180/board.c" />
-      <file file_name="boards/1180/board.h" />
-      <file file_name="boards/1180/clock_config.c" />
-      <file file_name="boards/1180/clock_config.h" />
-      <file file_name="boards/1180/config.h" />
-      <file file_name="boards/1180/pin_mux.c" />
-      <file file_name="boards/1180/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -1748,15 +1900,22 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="5" />
+    <folder Name="board">
+      <file file_name="boards/1180/board.c" />
+      <file file_name="boards/1180/board.h" />
+      <file file_name="boards/1180/clock_config.c" />
+      <file file_name="boards/1180/clock_config.h" />
+      <file file_name="boards/1180/config.h" />
+      <file file_name="boards/1180/pin_mux.c" />
+      <file file_name="boards/1180/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/1180/cm7/fsl_cache.c" />
@@ -1786,14 +1945,17 @@
       <file file_name="drivers/fsl_s3mu.c" />
       <file file_name="drivers/fsl_s3mu.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/1180/board.c" />
-      <file file_name="boards/1180/board.h" />
-      <file file_name="boards/1180/clock_config.c" />
-      <file file_name="boards/1180/clock_config.h" />
-      <file file_name="boards/1180/config.h" />
-      <file file_name="boards/1180/pin_mux.c" />
-      <file file_name="boards/1180/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -1858,15 +2020,22 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Family)_$(Core).elf"
       arm_target_loader_parameter="2" />
+    <folder Name="board">
+      <file file_name="boards/600/app.h" />
+      <file file_name="boards/600/board.c" />
+      <file file_name="boards/600/board.h" />
+      <file file_name="boards/600/clock_config.c" />
+      <file file_name="boards/600/clock_config.h" />
+      <file file_name="boards/600/pin_mux.c" />
+      <file file_name="boards/600/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/600/fsl_cache.c" />
@@ -1897,14 +2066,18 @@
       <file file_name="drivers/fsl_usart.c" />
       <file file_name="drivers/fsl_usart.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/600/app.h" />
-      <file file_name="boards/600/board.c" />
-      <file file_name="boards/600/board.h" />
-      <file file_name="boards/600/clock_config.c" />
-      <file file_name="boards/600/clock_config.h" />
-      <file file_name="boards/600/pin_mux.c" />
-      <file file_name="boards/600/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_600.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -2001,15 +2174,23 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Loader)_$(Core).elf"
       arm_target_loader_parameter="2" />
+    <folder Name="board">
+      <file file_name="boards/700/board.c" />
+      <file file_name="boards/700/board.h" />
+      <file file_name="boards/700/clock_config.h" />
+      <file file_name="boards/700/clock_config_core0.c" />
+      <file file_name="boards/700/pin_mux.c" />
+      <file file_name="boards/700/pin_mux.h" />
+      <file file_name="boards/700/pmic_support.c" />
+      <file file_name="boards/700/pmic_support.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="boards/700/fsl_cache.c" />
@@ -2037,15 +2218,18 @@
       <file file_name="drivers/fsl_romapi.c" />
       <file file_name="drivers/fsl_romapi.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/700/board.c" />
-      <file file_name="boards/700/board.h" />
-      <file file_name="boards/700/clock_config.h" />
-      <file file_name="boards/700/clock_config_core0.c" />
-      <file file_name="boards/700/pin_mux.c" />
-      <file file_name="boards/700/pin_mux.h" />
-      <file file_name="boards/700/pmic_support.c" />
-      <file file_name="boards/700/pmic_support.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_600.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
@@ -2112,15 +2296,21 @@
       Name="Flash"
       arm_target_flash_loader_file_path="$(TargetsDir)/iMXRText/Loader2/Loader_$(Loader)_$(Core).elf"
       arm_target_loader_parameter="2" />
+    <folder Name="board">
+      <file file_name="boards/700/board.c" />
+      <file file_name="boards/700/board.h" />
+      <file file_name="boards/700/clock_config.h" />
+      <file file_name="boards/700/clock_config_core1.c" />
+      <file file_name="boards/700/pin_mux.c" />
+      <file file_name="boards/700/pin_mux.h" />
+    </folder>
     <folder Name="coremark">
-      <file file_name="core_list_join.c" />
-      <file file_name="core_main.c" />
-      <file file_name="core_matrix.c" />
-      <file file_name="core_portme.cpp" />
-      <file file_name="core_portme.h" />
-      <file file_name="core_state.c" />
-      <file file_name="core_util.c" />
-      <file file_name="coremark.h" />
+      <file file_name="coremark/core_list_join.c" />
+      <file file_name="coremark/core_main.c" />
+      <file file_name="coremark/core_matrix.c" />
+      <file file_name="coremark/core_state.c" />
+      <file file_name="coremark/core_util.c" />
+      <file file_name="coremark/coremark.h" />
     </folder>
     <folder Name="drivers">
       <file file_name="drivers/700/fsl_clock.c" />
@@ -2140,13 +2330,17 @@
       <file file_name="drivers/fsl_romapi.c" />
       <file file_name="drivers/fsl_romapi.h" />
     </folder>
-    <folder Name="src">
-      <file file_name="boards/700/board.c" />
-      <file file_name="boards/700/board.h" />
-      <file file_name="boards/700/clock_config.h" />
-      <file file_name="boards/700/clock_config_core1.c" />
-      <file file_name="boards/700/pin_mux.c" />
-      <file file_name="boards/700/pin_mux.h" />
+    <folder Name="port">
+      <file file_name="port/core_portme.cpp" />
+      <file file_name="port/core_portme.h" />
+      <file file_name="port/port.h" />
+      <file file_name="port/port_10xx.cpp" />
+      <file file_name="port/port_1170.cpp" />
+      <file file_name="port/port_1180.cpp" />
+      <file file_name="port/port_700.cpp" />
+      <file file_name="port/port_default.cpp" />
+      <file file_name="port/uart_print.cpp" />
+      <file file_name="port/uart_print.h" />
     </folder>
     <folder Name="System Files">
       <configuration
